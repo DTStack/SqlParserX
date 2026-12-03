@@ -20,7 +20,7 @@ DTSTACK_ATTRIBUTION_HTML='<script
   referrerpolicy="origin"
   defer
 ></script>'
-# Google Analytics 衡量 ID：留空可关闭 Google 统计；构建时注入所有 HTML。
-GOOGLE_TAG_ID="G-6GQEN57DZX"
-# 百度统计站点 ID：留空可关闭百度统计；构建时注入所有 HTML。
-BAIDU_SITE_ID="5ae92b91c6b7734a614d93c4d6c5208a"
+# Google Analytics 衡量 ID：留空可关闭 Google 统计；构建时注入所有 HTML。请填写自己的 ID。
+GOOGLE_TAG_ID=""
+# 百度统计站点 ID：留空可关闭百度统计；构建时注入所有 HTML。请填写自己的 ID。
+BAIDU_SITE_ID=""

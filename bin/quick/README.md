@@ -99,12 +99,12 @@ vim deploy.conf   # 修改服务器信息和 SEO_SITE_URL
 
 ```bash
 # 服务器配置
-SERVER_IP="172.16.114.23"                 # 服务器 IP
+SERVER_IP="xx.xx.xx.xx"                   # 服务器 IP（替换为实际地址，勿提交真实 IP）
 SERVER_USER="root"                        # SSH 登录用户
 SERVER_DEPLOY_DIR="/opt/tools/sqlparserx" # 部署根目录
 SEO_SITE_URL="https://sqlparserx.dtstack.com" # 对外公开站点根地址
-GOOGLE_TAG_ID="G-6GQEN57DZX"             # Google Analytics 衡量 ID
-BAIDU_SITE_ID="5ae92b91c6b7734a614d93c4d6c5208a" # 百度统计站点 ID
+GOOGLE_TAG_ID=""                          # Google Analytics 衡量 ID（留空关闭）
+BAIDU_SITE_ID=""                          # 百度统计站点 ID（留空关闭）
 ```
 
 > 脚本会自动在部署根目录下维护 `lib/`（第三方依赖）、`dtstack/`（业务 jar）、`conf/static/`（前端静态资源）、`bin/`（启停脚本）、`logs/`、`run/`。
@@ -143,9 +143,9 @@ BAIDU_SITE_ID="5ae92b91c6b7734a614d93c4d6c5208a" # 百度统计站点 ID
 | 项 | 值 | 配置位置 |
 |----|----|----------|
 | 后端服务端口 | `16758` | `conf/application.properties` 的 `server.port` |
-| UI 前端访问地址 | `http://172.16.114.23:16758/` | 静态目录 `conf/static/` |
-| Website 文档地址 | `http://172.16.114.23:16758/website/` | 服务根目录 `website/` |
-| 前端 API 地址 | `http://172.16.114.23:16758/api/...` | `sqlparserx-ui/.env.production` 的 `VITE_API_URL=/` |
+| UI 前端访问地址 | `http://{SERVER_IP}:16758/` | 静态目录 `conf/static/` |
+| Website 文档地址 | `http://{SERVER_IP}:16758/website/` | 服务根目录 `website/` |
+| 前端 API 地址 | `http://{SERVER_IP}:16758/api/...` | `sqlparserx-ui/.env.production` 的 `VITE_API_URL=/` |
 
 > 说明：后端服务读取的是部署目录下 `conf/application.properties`；前端在 `build:prod` 打包时使用 `VITE_API_URL=/`，浏览器会自动把接口请求发送到当前页面所在域名，无需写死服务器 IP、域名或端口。
 
