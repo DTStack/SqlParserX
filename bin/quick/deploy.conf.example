@@ -8,6 +8,19 @@
 SERVER_IP="xx.xx.xx.xx"
 SERVER_USER="root"
 SERVER_DEPLOY_DIR="/opt/tools/sqlparserx"
+# 对外公开站点根地址（不带末尾 /）；构建静态 SEO 文件并同步服务器配置。
+SEO_SITE_URL="https://sqlparserx.dtstack.com"
 
-# 全站埋点标签：构建时注入主站和 website 生成的所有 HTML 的 <head>。
-DTSTACK_ATTRIBUTION_HTML='<script src="https://assets.dtstack.com/2026-newweb-dt/sdk/0.1.1/attribution-0.1.1.58a7b2eeea57.min.js" data-auto-init data-cookie-domain="dtstack.com" referrerpolicy="origin" defer></script>'
+# DTSTACK 归因埋点 HTML：构建时注入主站和 Website 的所有 HTML 的 <head>；可填写完整的 script 标签。
+DTSTACK_ATTRIBUTION_HTML='<script
+  src="https://assets.dtstack.com/SDK/attribution.min.js"
+  data-auto-init
+  data-cookie-domain="dtstack.com"
+  data-site-id="sqlparserx"
+  referrerpolicy="origin"
+  defer
+></script>'
+# Google Analytics 衡量 ID：留空可关闭 Google 统计；构建时注入所有 HTML。
+GOOGLE_TAG_ID="G-6GQEN57DZX"
+# 百度统计站点 ID：留空可关闭百度统计；构建时注入所有 HTML。
+BAIDU_SITE_ID="5ae92b91c6b7734a614d93c4d6c5208a"

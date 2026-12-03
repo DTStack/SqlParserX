@@ -21,7 +21,7 @@
 ```bash
 # 步骤 1：配置服务器信息
 cp deploy.conf.example deploy.conf
-vim deploy.conf   # 修改 SERVER_IP、SERVER_USER、SERVER_DEPLOY_DIR
+vim deploy.conf   # 修改服务器信息和 SEO_SITE_URL
 
 # 步骤 2：初始化环境（配置 SSH 免密 + 创建服务器目录，只需一次）
 ./setup-ssh.sh
@@ -102,9 +102,14 @@ vim deploy.conf   # 修改 SERVER_IP、SERVER_USER、SERVER_DEPLOY_DIR
 SERVER_IP="172.16.114.23"                 # 服务器 IP
 SERVER_USER="root"                        # SSH 登录用户
 SERVER_DEPLOY_DIR="/opt/tools/sqlparserx" # 部署根目录
+SEO_SITE_URL="https://sqlparserx.dtstack.com" # 对外公开站点根地址
+GOOGLE_TAG_ID="G-6GQEN57DZX"             # Google Analytics 衡量 ID
+BAIDU_SITE_ID="5ae92b91c6b7734a614d93c4d6c5208a" # 百度统计站点 ID
 ```
 
 > 脚本会自动在部署根目录下维护 `lib/`（第三方依赖）、`dtstack/`（业务 jar）、`conf/static/`（前端静态资源）、`bin/`（启停脚本）、`logs/`、`run/`。
+> UI 与 Website 构建完成后，配置的埋点会递归注入产物目录中的所有 `.html` 文件；重复执行构建不会重复添加。
+> UI 与 Website 构建会优先使用 `SEO_SITE_URL_OVERRIDE`，其次使用 `deploy.conf` 的 `SEO_SITE_URL`，最后才回退到本地 `application.properties`。推送前会拒绝包含 localhost、`__SEO_SITE_URL__` 或旧 GitHub Pages 域名的静态产物。
 
 ## 五、产物说明
 
