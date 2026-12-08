@@ -246,4 +246,26 @@ public class DorisColumnLineageTest extends BaseColumnLineageAnalyzerTest {
         assertRelation(relations, "dw_dim.dim_lease_account_df.param2", "real_table.updation_ts");
     }
 
+    /**
+     * INSERT 未指定目标列时，应按目标表真实字段顺序映射，不能使用 SELECT 别名。
+     */
+    @Test
+    public void test_11_insert_select_aliases_use_actual_target_columns() {
+        String sql = readSqlByIndex(sqlTxtName, 11);
+        Map<String, List<Column>> tableColumnsMap = new HashMap<>();
+        tableColumnsMap.put("automation.dorissql_more_22_src",
+                Arrays.asList(new Column("id", 0), new Column("name", 1)));
+        tableColumnsMap.put("automation.dorissql_more_22_target",
+                Arrays.asList(new Column("id", 0), new Column("name", 1)));
+
+        ColumnLineageResult result = sqlParser.parseColumnLineages(sql, tableColumnsMap);
+        Map<String, List<ColumnLineageResult.ColumnRelation>> relations = result.getColumnRelations();
+        assertEquals(2, relations.size());
+        assertEquals(2, result.getColumnLineages().size());
+        assertRelation(relations, "automation.dorissql_more_22_target.id",
+                "automation.dorissql_more_22_src.id");
+        assertRelation(relations, "automation.dorissql_more_22_target.name",
+                "automation.dorissql_more_22_src.name");
+    }
+
 }

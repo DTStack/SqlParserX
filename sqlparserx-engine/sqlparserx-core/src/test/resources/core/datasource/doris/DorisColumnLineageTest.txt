@@ -195,3 +195,7 @@ SELECT
     ROW_NUMBER() OVER (PARTITION BY b.customer_key ORDER BY a.is_basic_household DESC, a.updation_ts DESC) real_param2
 from real_table a
 left join real_table2 b;
+--------------------11--------------------
+INSERT INTO automation.dorissql_more_22_target
+SELECT id AS user_id, name AS user_name
+FROM automation.dorissql_more_22_src;
