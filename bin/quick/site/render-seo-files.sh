@@ -15,7 +15,9 @@ if [ ! -d "$target_dir" ] || [ ! -f "$config_file" ]; then
     exit 1
 fi
 
-site_url=${SEO_SITE_URL_OVERRIDE:-$(sed -n 's/^[[:space:]]*seo\.site-url[[:space:]]*=[[:space:]]*//p' "$config_file" | tail -n 1)}
+# 显式覆盖优先；正式构建默认复用 deploy.conf 中的 SEO_SITE_URL；
+# 两者都没有时才使用 application.properties 的本地开发地址。
+site_url=${SEO_SITE_URL_OVERRIDE:-${SEO_SITE_URL:-$(sed -n 's/^[[:space:]]*seo\.site-url[[:space:]]*=[[:space:]]*//p' "$config_file" | tail -n 1)}}
 site_url=${site_url%/}
 
 case "$site_url" in

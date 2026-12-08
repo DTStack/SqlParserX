@@ -52,6 +52,29 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
+validate_seo_site_url() {
+    if [[ ! "${SEO_SITE_URL:-}" =~ ^https?:// ]]; then
+        echo -e "${RED}✗ deploy.conf 中缺少有效的 SEO_SITE_URL${NC}"
+        return 1
+    fi
+}
+
+validate_static_seo_urls() {
+    local target_dir="$1"
+    local target_name="$2"
+    local invalid_matches
+
+    validate_seo_site_url || return 1
+    invalid_matches=$(find "$target_dir" -type f \( -name '*.html' -o -name '*.xml' -o -name 'robots.txt' \) \
+        -exec grep -nHE '__SEO_SITE_URL__|https?://localhost([:/]|$)|https://dtstack\.github\.io' {} + 2>/dev/null || true)
+    if [ -n "$invalid_matches" ]; then
+        echo -e "${RED}✗ $target_name 中仍有非生产 SEO 地址，已阻止推送：${NC}"
+        echo "$invalid_matches" | head -20
+        echo "请使用 deploy.conf 中的 SEO_SITE_URL 重新构建后再推送。"
+        return 1
+    fi
+}
+
 # ============================================
 # 解析命令行参数
 # ============================================
@@ -146,10 +169,7 @@ deploy_backend() {
         echo -e "${RED}✗ 无法从 $LOCAL_APPLICATION_CONFIG 读取有效的 server.port${NC}"
         return 1
     fi
-    if [[ ! "${SEO_SITE_URL:-}" =~ ^https?:// ]]; then
-        echo -e "${RED}✗ deploy.conf 中缺少有效的 SEO_SITE_URL${NC}"
-        return 1
-    fi
+    validate_seo_site_url || return 1
 
     echo -e "${YELLOW}[同步] 服务器后端端口设为 $server_port...${NC}"
     ssh $SSH_OPTS "$SERVER_USER@$SERVER_IP" \
@@ -203,6 +223,7 @@ deploy_frontend() {
         echo -e "${RED}✗ 找不到前端产物 $FRONTEND_STATIC_DIR，请先执行 ./build.sh -f${NC}"
         return 1
     fi
+    validate_static_seo_urls "$FRONTEND_STATIC_DIR" "UI 前端产物" || return 1
     echo -e "${GREEN}✓ 找到前端产物: $FRONTEND_STATIC_DIR${NC}"
     echo ""
 
@@ -224,6 +245,7 @@ deploy_website() {
         echo -e "${RED}✗ 找不到 website 构建产物，请先执行 ./build.sh -wf${NC}"
         return 1
     fi
+    validate_static_seo_urls "$WEBSITE_BUILD_DIR" "Website 构建产物" || return 1
     echo -e "${GREEN}✓ 找到 website 构建产物: $WEBSITE_BUILD_DIR${NC}"
     echo ""
 

@@ -46,3 +46,5 @@ logs/
 ### Local scripts and private deployment config ###
 bin/local/
 bin/quick/deploy.conf
+# git-commit-id-plugin 构建产物：含本机主机名与个人邮箱，不入库
+sqlparserx-web/src/main/resources/git.properties
