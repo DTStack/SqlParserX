@@ -135,8 +135,8 @@ public class ColumnLineageClient implements IColumnLineageClient {
         }
 
         // 4、若是没有指定insert的字段，那么此时targetColumns为空
-        if (insertTableColumns.isEmpty() || targetColumns.isEmpty()) {
-            List<Column> columns = tableColumnsMap.get(targetTable.getName());
+        if (targetColumns.isEmpty()) {
+            List<Column> columns = findTableColumns(targetTable);
             if (columns != null && !columns.isEmpty()) {
                 // 从元数据表中获取字段信息
                 targetColumns = queryMetaTableColumns(columns, targetTable);
@@ -155,11 +155,24 @@ public class ColumnLineageClient implements IColumnLineageClient {
     }
 
     /**
+     * 优先按完整表名查询字段元数据，兼容仅使用裸表名的元数据 key。
+     */
+    private List<Column> findTableColumns(Table table) {
+        if (tableColumnsMap == null) {
+            return null;
+        }
+        List<Column> columns = tableColumnsMap.get(Table.TableTransfer.transfer(table));
+        return columns != null ? columns : tableColumnsMap.get(table.getName());
+    }
+
+    /**
      * 查询元数据表中获取目标字段集合
      * @param columns 元数据表字段信息
      * @return List<SelectColumnItem>
      */
     private List<SelectColumnItem> queryMetaTableColumns(List<Column> columns, Table targetTable) {
+        // 排序不应修改调用方的元数据，也应支持不可变列表。
+        columns = new ArrayList<>(columns);
         // 检查是否有index为null的情况
         boolean hasNullIndex = columns.stream().anyMatch(column -> column.getIndex() == null);
 

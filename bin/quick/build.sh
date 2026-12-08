@@ -99,6 +99,8 @@ print_separator() { echo "=========================================="; }
 inject_attribution() {
     local target_dir="$1"
     DTSTACK_ATTRIBUTION_HTML="${DTSTACK_ATTRIBUTION_HTML:-}" \
+        GOOGLE_TAG_ID="${GOOGLE_TAG_ID:-}" \
+        BAIDU_SITE_ID="${BAIDU_SITE_ID:-}" \
         node "$SCRIPT_DIR/site/inject-attribution.mjs" "$target_dir" || {
             print_error "全站埋点标签注入失败: $target_dir"
             exit 1
@@ -156,6 +158,10 @@ build_frontend() {
     print_info "开始打包前端..."
     print_separator
 
+    local seo_site_url
+    seo_site_url=${SEO_SITE_URL_OVERRIDE:-${SEO_SITE_URL:-$(sed -n 's/^[[:space:]]*seo\.site-url[[:space:]]*=[[:space:]]*//p' "$PROJECT_ROOT/conf/application.properties" | tail -n 1)}}
+    seo_site_url=${seo_site_url%/}
+
     if [ ! -d "$FRONTEND_DIR" ]; then
         print_error "前端目录不存在: $FRONTEND_DIR"
         exit 1
@@ -192,12 +198,10 @@ build_frontend() {
     if [ -d "$BACKEND_STATIC_DIR" ]; then
         cp -r "$BACKEND_STATIC_DIR/." "$FRONTEND_STATIC_DIR/"
     fi
-    sh "$SCRIPT_DIR/site/render-seo-files.sh" "$FRONTEND_STATIC_DIR" "$PROJECT_ROOT/conf/application.properties" || { print_error "SEO 静态文件渲染失败"; exit 1; }
+    SEO_SITE_URL_OVERRIDE="$seo_site_url" \
+        sh "$SCRIPT_DIR/site/render-seo-files.sh" "$FRONTEND_STATIC_DIR" "$PROJECT_ROOT/conf/application.properties" || { print_error "SEO 静态文件渲染失败"; exit 1; }
     inject_attribution "$FRONTEND_STATIC_DIR"
 
-    local seo_site_url
-    seo_site_url=${SEO_SITE_URL_OVERRIDE:-$(sed -n 's/^[[:space:]]*seo\.site-url[[:space:]]*=[[:space:]]*//p' "$PROJECT_ROOT/conf/application.properties" | tail -n 1)}
-    seo_site_url=${seo_site_url%/}
     node "$SCRIPT_DIR/site/merge-sitemaps.mjs" \
         "$BACKEND_STATIC_DIR/sitemap.xml" \
         "$WEBSITE_DIR/build/sitemap.xml" \
@@ -230,7 +234,7 @@ build_website() {
     fi
 
     local seo_site_url
-    seo_site_url=${SEO_SITE_URL_OVERRIDE:-$(sed -n 's/^[[:space:]]*seo\.site-url[[:space:]]*=[[:space:]]*//p' "$PROJECT_ROOT/conf/application.properties" | tail -n 1)}
+    seo_site_url=${SEO_SITE_URL_OVERRIDE:-${SEO_SITE_URL:-$(sed -n 's/^[[:space:]]*seo\.site-url[[:space:]]*=[[:space:]]*//p' "$PROJECT_ROOT/conf/application.properties" | tail -n 1)}}
     seo_site_url=${seo_site_url%/}
     print_info "执行: DOCUSAURUS_URL=$seo_site_url DOCUSAURUS_BASE_URL=/website/ npm run build"
     DOCUSAURUS_URL="$seo_site_url" DOCUSAURUS_BASE_URL="/website/" npm run build || { print_error "website 打包失败"; exit 1; }

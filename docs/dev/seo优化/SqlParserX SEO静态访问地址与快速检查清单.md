@@ -5,7 +5,7 @@
 | 环境 | 地址 |
 |---|---|
 | 本地 | `http://localhost:16758` |
-| 服务器 IP | `http://172.16.114.23:16758` |
+| 服务器 IP | `http://<SERVER_IP>:16758` |
 | 正式域名 | `https://sqlparserx.dtstack.com` |
 
 ## 2. 落地服务
@@ -21,7 +21,7 @@
 | 静态资源 | `/opt/tools/sqlparserx/conf/static` |
 | 文档站 | `/opt/tools/sqlparserx/website` |
 | 公开地址配置 | `conf/application.properties` 的 `seo.site-url` |
-| 域名接入 | 外部网关/Nginx 反代到 `172.16.114.23:16758` |
+| 域名接入 | 外部网关/Nginx 反代到 `<SERVER_IP>:16758` |
 
 ## 3. 当前维护的全部静态地址
 

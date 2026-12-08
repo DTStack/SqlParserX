@@ -1152,7 +1152,7 @@ SEO_SITE_URL="https://sqlparserx.dtstack.com"
 3. `mvn -B package -DskipTests -Dspotless.check.skip=true`：后端 17 个源码文件编译和打包成功。
 4. 本地启动后验证 `/` 与 `/sql-lineage.html/` 均返回 `200 text/html;charset=UTF-8`，模板 canonical 正确替换且不残留占位符。
 5. 后端、UI 和 website 已部署到 `/opt/tools/sqlparserx`，服务器配置已设置真实公开域名并完成服务重启。
-6. 通过 `http://172.16.114.23:16758` 验证首页、六个能力页、robots、唯一 Sitemap 和文档站，全部返回 200。
+6. 通过 `http://<SERVER_IP>:16758` 验证首页、六个能力页、robots、唯一 Sitemap 和文档站，全部返回 200。
 
 公开域名在验收时仍由外层网关返回 404；这属于反向代理/DNS 接入范围，不影响 IP 直连服务的部署结果。正式提交搜索引擎前必须确保 `https://sqlparserx.dtstack.com` 已转发到该服务。
 
